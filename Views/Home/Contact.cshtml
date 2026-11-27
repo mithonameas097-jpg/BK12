@@ -2,10 +2,90 @@
     ViewData["Title"] = "Contact Us";
 }
 
+<style>
+    :root {
+        --navy-deepest: #04071C;
+        --navy-deep: #050A2E;
+        --navy-panel: #0A1135;
+        --gold: #E3A649;
+        --gold-bright: #F5C76B;
+        --gold-soft: #F2C879;
+        --gold-dim: #B8860B;
+        --slate-text: #94A3B8;
+        --card-border: #1E2A55;
+        --white: #F8FAFC;
+    }
+
+    /* Contact Card & Layout Styling */
+    .bk-contact-card {
+        position: relative;
+        background: linear-gradient(165deg, var(--navy-panel) 0%, var(--navy-deep) 100%);
+        border: 1px solid var(--card-border);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .bk-social-icon {
+        width: 40px;
+        height: 40px;
+        background-color: var(--navy-deepest);
+        border: 1px solid var(--card-border);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gold);
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+        .bk-social-icon:hover {
+            background-color: var(--gold);
+            color: var(--navy-deepest);
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+
+    /* Map Frame Styling */
+    .map-container-box {
+        position: relative;
+        padding: 6px;
+        background: linear-gradient(135deg, var(--gold), var(--gold-dim), var(--gold));
+        border-radius: 16px;
+        box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+    }
+
+    .bk-map-frame {
+        width: 100%;
+        height: 380px;
+        overflow: hidden;
+        border-radius: 12px;
+        background: var(--navy-deepest);
+    }
+
+        .bk-map-frame iframe {
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            border: 0 !important;
+        }
+
+    .bk-watermark-container {
+        position: absolute;
+        bottom: -20px;
+        right: -20px;
+        opacity: 0.03;
+        pointer-events: none;
+        max-width: 300px;
+        z-index: 1;
+    }
+</style>
+
 <div class="bk-content p-0">
     <!-- Top Hero Section with background image -->
-    <div class="bk-contact-hero">
-        <div class="container py-4">
+    <div class="bk-contact-hero py-5">
+        <div class="container py-3" style="max-width: 1100px;">
             <span class="text-uppercase text-warning fw-bold small tracking-wide" style="letter-spacing: 1.5px;">Contact Us</span>
             <h1 class="display-5 fw-bold text-white mt-1 mb-3">We're Here to Help</h1>
             <p class="text-secondary mb-0" style="max-width: 480px; font-size: 0.95rem; line-height: 1.6;">
@@ -15,17 +95,17 @@
     </div>
 
     <!-- Main Content Body Container -->
-    <div class="container my-5">
+    <div class="container my-5" style="max-width: 1100px;">
         <div class="bk-contact-card p-4 p-md-5">
 
-            <!-- Section Title -->
-            <div class="text-center mb-5">
-                <h3 class="fw-bold text-white m-0">Contact Information</h3>
-            </div>
+            <div class="row align-items-center position-relative g-5" style="z-index: 2;">
 
-            <div class="row align-items-center position-relative" style="z-index: 2;">
-                <!-- Contact Details Column -->
-                <div class="col-lg-7">
+                <!-- Left Column: Contact Details -->
+                <div class="col-lg-5">
+                    <div class="mb-4">
+                        <h3 class="fw-bold text-white mb-1">Get in Touch</h3>
+                        <p class="text-secondary small">Reach out to our team through any of the channels below.</p>
+                    </div>
 
                     <!-- Email Item -->
                     <div class="d-flex align-items-start mb-4">
@@ -70,31 +150,38 @@
                     <div class="mt-4 pt-2">
                         <span class="d-block text-warning small fw-bold mb-3">Follow Us</span>
                         <div class="d-flex gap-2">
-                            <!-- Telegram -->
-                            <a href="#" class="bk-social-icon" aria-label="Telegram">
-                                <i class="bi bi-telegram"></i>
-                            </a>
-                            <!-- Facebook -->
-                            <a href="#" class="bk-social-icon" aria-label="Facebook">
-                                <i class="bi bi-facebook"></i>
-                            </a>
-                            <!-- Twitter/X -->
-                            <a href="#" class="bk-social-icon" aria-label="Twitter">
-                                <i class="bi bi-twitter-x"></i>
-                            </a>
-                            <!-- Instagram -->
-                            <a href="#" class="bk-social-icon" aria-label="Instagram">
-                                <i class="bi bi-instagram"></i>
-                            </a>
+                            <a href="#" class="bk-social-icon" aria-label="Telegram"><i class="bi bi-telegram"></i></a>
+                            <a href="#" class="bk-social-icon" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                            <a href="#" class="bk-social-icon" aria-label="Twitter"><i class="bi bi-twitter-x"></i></a>
+                            <a href="#" class="bk-social-icon" aria-label="Instagram"><i class="bi bi-instagram"></i></a>
                         </div>
                     </div>
-
                 </div>
+
+                <!-- Right Column: Interactive Location Map -->
+                <div class="col-lg-7">
+                    <div class="mb-3 d-flex align-items-center justify-content-between">
+                        <span class="fw-bold text-white small text-uppercase" style="letter-spacing: 1px;">
+                            <i class="bi bi-geo-alt-fill text-warning me-1"></i> Our Work Location
+                        </span>
+                        <span class="text-secondary" style="font-size: 0.75rem;">ACLEDA University of Business</span>
+                    </div>
+
+                    <div class="map-container-box">
+                        <div class="bk-map-frame">
+                            <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d555.276002698209!2d104.85627839588764!3d11.628920243552761!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3109527b5a6c6599%3A0x947e61c3ff00c21d!2sACLEDA%20University%20of%20Business!5e1!3m2!1sen!2skh!4v1794988640694!5m2!1sen!2skh"
+                                    allowfullscreen=""
+                                    loading="lazy"
+                                    referrerpolicy="strict-origin-when-cross-origin">
+                            </iframe>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
-            <!-- Background Watermark Logo (Right side inside the card) -->
             <div class="bk-watermark-container d-none d-lg-block">
-                <img src="~/images/about/compressed-logo.png" alt="Watermark Logo" />
+                <img src="~/images/about/compressed-logo.png" alt="Watermark Logo" class="w-150" />
             </div>
 
         </div>
@@ -102,6 +189,5 @@
 </div>
 
 @section Scripts {
-    <!-- Optional: Ensure Bootstrap Icons are loaded in your _Layout.cshtml head if icons do not appear -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 }

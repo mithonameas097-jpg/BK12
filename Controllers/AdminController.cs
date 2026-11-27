@@ -85,12 +85,12 @@ namespace _bk12.Controllers
                 return View(matchRequests);
             }
 
-            var pendingRequests = new List<_bk12.Data.ClubRequest>();
+            var pendingRequests = new List<ClubRequest>();
             var clubTable = (DataTable)await _db.ExecuteDB("GET_PENDING_CLUB_REQUESTS", null, returnTable: true);
 
             foreach (DataRow row in clubTable.Rows)
             {
-                pendingRequests.Add(new _bk12.Data.ClubRequest
+                pendingRequests.Add(new ClubRequest
                 {
                     Id = Convert.ToInt32(row["Club_Request_ID"]),
                     UserId = row["User_ID"] != DBNull.Value ? (Guid?)Guid.Parse(row["User_ID"].ToString()!) : null,
@@ -513,7 +513,7 @@ namespace _bk12.Controllers
                         ("@Add_Note", matchRequest.Add_Note)
                     );
 
-                    await _db.ExecuteDB("UPDATE_MATCH_REQUEST_STATUS", sqlParameters);
+                    await _db.ExecuteDB("UPDATE_MATCH_REQUEST_STATUS", sqlParameters); 
                 }
                 else if (matchRequest.Request_Type == "EditMatchRequest")
                 {

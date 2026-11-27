@@ -33,6 +33,77 @@
             box-shadow: 0 0 0 0.25rem rgba(245, 158, 11, 0.25);
         }
 
+    .upload-box {
+        border: 2px dashed #475569;
+        background-color: #0f172a;
+        border-radius: 12px;
+        transition: all 0.2s;
+        cursor: pointer;
+        min-height: 140px;
+    }
+
+        .upload-box:hover {
+            border-color: #f59e0b;
+        }
+
+    .zone-box {
+        background-color: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 16px;
+    }
+
+    .preview-box {
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 12px;
+        text-align: center;
+    }
+
+    .total-capacity-bar {
+        background-color: #0f172a;
+        border: 1px solid #334155;
+        border-radius: 10px;
+        padding: 16px;
+    }
+
+    /* Information Tooltip */
+    .info-tooltip {
+        position: relative;
+        display: inline-block;
+        color: #06B6D4;
+        font-weight: bold;
+        cursor: help;
+    }
+
+    .tooltip-text {
+        visibility: hidden;
+        width: 280px;
+        background-color: #1e293b;
+        color: #f8fafc;
+        text-align: left;
+        font-size: 12px;
+        font-weight: normal;
+        line-height: 1.6;
+        padding: 12px;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        position: absolute;
+        z-index: 1000;
+        bottom: 130%;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+    }
+
+    .info-tooltip:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+    }
+
     .btn-amber {
         background-color: #f59e0b;
         color: #0f172a;
@@ -45,9 +116,17 @@
             background-color: #d97706;
             color: #ffffff;
         }
+
+    .uploaded-img-preview {
+        max-height: 180px;
+        width: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 1px solid #334155;
+    }
 </style>
 
-<div class="container my-5" style="max-width: 800px;">
+<div class="container my-5" style="max-width: 1000px;">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold text-warning mb-1">
@@ -61,85 +140,170 @@
     </div>
 
     <div class="form-card">
-        <form asp-controller="Stadium" asp-action="StadiumEdit" asp-route-id="@stadiumId" method="post" enctype="multipart/form-data">
+        <form asp-controller="Stadium" asp-action="StadiumEdit" asp-route-id="@stadiumId" method="post" enctype="multipart/form-data" id="stadiumForm">
             @Html.AntiForgeryToken()
             <input type="hidden" asp-for="Stadium_IMG" />
 
-            <div asp-validation-summary="All" class="alert alert-danger bg-danger text-white border-0 mb-4" role="alert"></div>
+            <!-- Hidden Validation Summary (Keeps model state functionality intact without rendering the ugly red top bar) -->
+            <div asp-validation-summary="ModelOnly" class="d-none"></div>
 
-            <!-- Stadium Name & Location Row -->
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label asp-for="StadiumName" class="form-label text-warning fw-semibold">Stadium Name</label>
-                    <input asp-for="StadiumName" class="form-control rounded-pill px-3 py-2" placeholder="Enter stadium name..." />
-                    <span asp-validation-for="StadiumName" class="text-danger small"></span>
+            <div class="row g-4">
+                <!-- Left Column: Basic Info & Image & Map -->
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center mb-3 text-warning fw-bold">
+                        <i class="bi bi-building me-2"></i> Stadium Information
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="StadiumName" class="form-label text-light small fw-bold">Stadium Name <span class="text-danger">*</span></label>
+                        <input asp-for="StadiumName" class="form-control" placeholder="Enter stadium name..." />
+                        <span asp-validation-for="StadiumName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Stadium_Location" class="form-label text-light small fw-bold">Stadium Location <span class="text-danger">*</span></label>
+                        <input asp-for="Stadium_Location" class="form-control" placeholder="e.g., Phnom Penh, Cambodia" />
+                        <span asp-validation-for="Stadium_Location" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Image Upload Box -->
+                    <div class="mb-3">
+                        <label class="form-label text-light small fw-bold">Stadium Image</label>
+                        <div class="upload-box p-3 text-center position-relative d-flex flex-column justify-content-center align-items-center">
+                            <input type="file" id="stadiumFileInput" name="stadiumFile" class="position-absolute top-0 start-0 w-100 h-100 opacity-0" style="cursor: pointer; z-index: 10;" accept="image/*" />
+
+                            <div id="uploadPlaceholder" class="@(!string.IsNullOrEmpty(Model?.Stadium_IMG) ? "d-none" : "")">
+                                <i class="bi bi-upload fs-4 text-warning d-block mb-1"></i>
+                                <span class="text-light fw-bold small">Upload Layout Image</span>
+                                <span class="text-muted d-block" style="font-size: 0.7rem;">PNG, JPG, Etc</span>
+                            </div>
+
+                            <div id="imagePreviewContainer" class="@(!string.IsNullOrEmpty(Model?.Stadium_IMG) ? "" : "d-none") w-100 position-relative">
+                                <img id="stadiumImgPreview" src="@(Model?.Stadium_IMG ?? "#")" alt="Layout Preview" class="uploaded-img-preview" onerror="this.src='/images/default-stadium.png';" />
+                                <span class="badge bg-warning text-dark position-absolute bottom-0 end-0 m-2 shadow">Click to change</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Map URL with Tooltip & Auto-extract -->
+                    <div class="mb-3">
+                        <label asp-for="Map_Url" class="form-label text-light small fw-bold">
+                            Google Maps Embed URL <span class="text-danger">*</span>
+
+                            <span class="info-tooltip ms-1">
+                                <i class="bi bi-info-circle"></i>
+                                <span class="tooltip-text">
+                                    You can paste the entire Google Maps &lt;iframe&gt; code directly! The system will automatically extract the link.
+                                    <br /><br />
+                                    1. Open Google Maps.<br />
+                                    2. Search for your stadium location.<br />
+                                    3. Click Share.<br />
+                                    4. Select "Embed a map".<br />
+                                    5. Click "Copy HTML" and paste it right into the input box below!
+                                </span>
+                            </span>
+                        </label>
+                        <input asp-for="Map_Url"
+                               id="mapUrlInput"
+                               class="form-control"
+                               placeholder="Paste entire <iframe src=...> or just the URL here" />
+                        <span asp-validation-for="Map_Url" class="text-danger small"></span>
+                        <small class="text-muted">Paste the full Google Maps iframe embed code or URL.</small>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label text-light small fw-bold">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter stadium description..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
                 </div>
-                <div class="col-md-6 mb-3">
-                    <label asp-for="Stadium_Location" class="form-label text-warning fw-semibold">Stadium Location</label>
-                    <input asp-for="Stadium_Location" class="form-control rounded-pill px-3 py-2" placeholder="e.g., Phnom Penh, Cambodia" />
-                    <span asp-validation-for="Stadium_Location" class="text-danger small"></span>
+
+                <!-- Right Column: Capacity & Zones -->
+                <div class="col-lg-6 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center mb-3 text-warning fw-bold">
+                            <i class="bi bi-grid-fill me-2"></i> Capacity & Zone Distribution
+                        </div>
+
+                        <div class="mb-3 p-3 rounded" style="background-color: #0f172a; border: 1px solid #334155;">
+                            <label asp-for="Capacity" class="form-label text-light small fw-bold">Total Stadium Capacity <span class="text-danger">*</span></label>
+                            <input asp-for="Capacity" id="totalCapacityInput" type="number" min="1" class="form-control" placeholder="Enter total capacity" />
+                            <span asp-validation-for="Capacity" class="text-danger small d-block"></span>
+                        </div>
+
+                        <!-- Zone A -->
+                        <div class="zone-box mb-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-7">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="badge bg-primary rounded-circle p-2 me-2" style="width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;">A</span>
+                                        <span class="fw-bold text-light">Zone A</span>
+                                    </div>
+                                    <label asp-for="ZoneA" class="form-label text-muted small mb-1">Capacity <span class="text-danger">*</span></label>
+                                    <input asp-for="ZoneA" id="zoneAInput" type="number" min="0" class="form-control form-control-sm" placeholder="Zone A capacity" />
+                                    <span asp-validation-for="ZoneA" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-5 mt-3 mt-md-0">
+                                    <div class="preview-box">
+                                        <span class="text-muted d-block" style="font-size: 0.7rem;">Seat Preview</span>
+                                        <i class="bi bi-people-fill text-warning fs-5"></i>
+                                        <span id="zoneAPreview" class="fw-bold text-light d-block" style="font-size: 0.85rem;">0 Seats</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Zone B -->
+                        <div class="zone-box mb-3">
+                            <div class="row align-items-center">
+                                <div class="col-md-7">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="badge bg-primary rounded-circle p-2 me-2" style="width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;">B</span>
+                                        <span class="fw-bold text-light">Zone B</span>
+                                    </div>
+                                    <label asp-for="ZoneB" class="form-label text-muted small mb-1">Capacity <span class="text-danger">*</span></label>
+                                    <input asp-for="ZoneB" id="zoneBInput" type="number" min="0" class="form-control form-control-sm" placeholder="Zone B capacity" />
+                                    <span asp-validation-for="ZoneB" class="text-danger small"></span>
+                                </div>
+                                <div class="col-md-5 mt-3 mt-md-0">
+                                    <div class="preview-box">
+                                        <span class="text-muted d-block" style="font-size: 0.7rem;">Seat Preview</span>
+                                        <i class="bi bi-people-fill text-warning fs-5"></i>
+                                        <span id="zoneBPreview" class="fw-bold text-light d-block" style="font-size: 0.85rem;">0 Seats</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Total Capacity Sum Bar -->
+                        <div class="total-capacity-bar mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="text-light fw-bold small d-block">Zone Sum / Total Capacity</span>
+                                    <span id="capacityWarning" class="text-danger small fw-bold" style="display: none;">Exceeds total capacity!</span>
+                                </div>
+                                <div>
+                                    <span id="totalSumDisplay" class="fw-bold text-warning fs-5">0 / 0</span> <span class="text-muted small">seats</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-end align-items-center gap-2 pt-3 border-top border-secondary">
+                        <a asp-action="StadiumManage" class="btn btn-outline-danger px-4 py-2 rounded-pill fw-bold" style="font-size: 0.9rem;">Cancel</a>
+                        <button type="submit" id="submitBtn" class="btn btn-amber px-5 py-2 rounded-pill fw-bold shadow-sm" style="font-size: 0.9rem;">
+                            @if (isAdmin)
+                            {
+                                <i class="bi bi-check2-circle me-1"></i><span>Save Changes</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-send me-1"></i><span>Submit Edit Request</span>
+                            }
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <!-- Capacities Row -->
-            <div class="row">
-                <div class="col-md-4 mb-3">
-                    <label asp-for="Capacity" class="form-label text-warning fw-semibold">Total Capacity</label>
-                    <input asp-for="Capacity" type="number" class="form-control rounded-pill px-3 py-2" />
-                    <span asp-validation-for="Capacity" class="text-danger small"></span>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label asp-for="ZoneA" class="form-label text-warning fw-semibold">Zone A Capacity</label>
-                    <input asp-for="ZoneA" type="number" class="form-control rounded-pill px-3 py-2" />
-                    <span asp-validation-for="ZoneA" class="text-danger small"></span>
-                </div>
-                <div class="col-md-4 mb-3">
-                    <label asp-for="ZoneB" class="form-label text-warning fw-semibold">Zone B Capacity</label>
-                    <input asp-for="ZoneB" type="number" class="form-control rounded-pill px-3 py-2" />
-                    <span asp-validation-for="ZoneB" class="text-danger small"></span>
-                </div>
-            </div>
-
-            <!-- Image Upload -->
-            <div class="mb-3">
-                <label class="form-label text-warning fw-semibold">Stadium Image</label>
-                <div class="d-flex align-items-center gap-3 mb-2">
-                    <img src="@(string.IsNullOrEmpty(Model?.Stadium_IMG) ? "/images/default-stadium.png" : Model.Stadium_IMG)"
-                         alt="Current Image"
-                         class="rounded"
-                         style="width: 80px; height: 60px; object-fit: cover;"
-                         onerror="this.src='/images/default-stadium.png';" />
-                    <input type="file" name="stadiumFile" class="form-control rounded-pill px-3 py-2" accept="image/*" />
-                </div>
-                <div class="form-text text-muted small">Upload a new image to replace the current one.</div>
-            </div>
-
-            <!-- Map URL -->
-            <div class="mb-3">
-                <label asp-for="Map_Url" class="form-label text-warning fw-semibold">Map URL (Google Maps)</label>
-                <input asp-for="Map_Url" class="form-control rounded-pill px-3 py-2" placeholder="https://maps.google.com/..." />
-                <span asp-validation-for="Map_Url" class="text-danger small"></span>
-            </div>
-
-
-            <div class="mb-4">
-                <label asp-for="Description" class="form-label text-warning fw-semibold">Description</label>
-                <textarea asp-for="Description" class="form-control rounded-4 p-3" rows="4" placeholder="Enter stadium description..."></textarea>
-                <span asp-validation-for="Description" class="text-danger small"></span>
-            </div>
-
-            <div class="d-flex justify-content-end gap-2">
-                <a asp-action="StadiumManage" class="btn btn-outline-danger px-4 py-2 rounded-pill fw-bold">Cancel</a>
-                <button type="submit" class="btn btn-amber px-5 py-2 rounded-pill shadow-sm">
-                    @if (isAdmin)
-                    {
-                        <i class="bi bi-check2-circle me-1"></i><span>Save Changes</span>
-                    }
-                    else
-                    {
-                        <i class="bi bi-send me-1"></i><span>Submit Edit Request</span>
-                    }
-                </button>
             </div>
         </form>
     </div>
@@ -149,4 +313,98 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+    <script>
+        $(document).ready(function() {
+            // Check if there are model-level errors and display them as a clean toast/popup alert instead of a red banner bar
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+                {
+                    var firstError = ViewData.ModelState[string.Empty]?.Errors[0].ErrorMessage;
+                    <text>
+                            showToastError("@Html.Raw(firstError ?? "Please correct the errors in the form.")");
+                    </text>
+            }
+
+                function showToastError(msg) {
+                    // Create a floating popup notification toast
+                    const toast = $(`
+                            <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+                                <div class="toast show align-items-center text-white bg-danger border-0 shadow-lg" role="alert">
+                                    <div class="d-flex">
+                                        <div class="toast-body fw-bold">
+                                            <i class="bi bi-exclamation-triangle-fill me-2"></i> ${msg}
+                                        </div>
+                                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                    $('body').append(toast);
+                    setTimeout(() => toast.fadeOut(500, () => toast.remove()), 5000);
+                }
+
+            // Auto-extract src URL if user pastes a full Google Maps iframe element
+            $('#mapUrlInput').on('input paste', function() {
+                const inputVal = $(this).val();
+                if (inputVal.includes('<iframe') && inputVal.includes('src="')) {
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = inputVal;
+                    const iframeTag = tempDiv.querySelector('iframe');
+                    if (iframeTag && iframeTag.src) {
+                        $(this).val(iframeTag.src);
+                    }
+                }
+            });
+
+            // Image file upload preview
+            $('#stadiumFileInput').on('change', function() {
+                const file = this.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#stadiumImgPreview').attr('src', e.target.result);
+                        $('#uploadPlaceholder').addClass('d-none');
+                        $('#imagePreviewContainer').removeClass('d-none');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Prevent negative signs in number inputs
+            $('input[type="number"]').on('keydown', function(e) {
+                if (e.key === '-' || e.key === 'e' || e.key === '+') {
+                    e.preventDefault();
+                }
+            });
+
+            // Zone capacity calculation and validation
+            function updateCalculations() {
+                let zoneA = parseInt($('#zoneAInput').val()) || 0;
+                let zoneB = parseInt($('#zoneBInput').val()) || 0;
+                let totalCapacity = parseInt($('#totalCapacityInput').val()) || 0;
+
+                if (zoneA < 0) { zoneA = 0; $('#zoneAInput').val(0); }
+                if (zoneB < 0) { zoneB = 0; $('#zoneBInput').val(0); }
+                if (totalCapacity < 0) { totalCapacity = 0; $('#totalCapacityInput').val(0); }
+
+                const zoneSum = zoneA + zoneB;
+
+                $('#zoneAPreview').text(zoneA.toLocaleString() + ' Seats');
+                $('#zoneBPreview').text(zoneB.toLocaleString() + ' Seats');
+                $('#totalSumDisplay').text(zoneSum.toLocaleString() + ' / ' + totalCapacity.toLocaleString());
+
+                if (zoneSum > totalCapacity && totalCapacity > 0) {
+                    $('#capacityWarning').show();
+                    $('#totalSumDisplay').removeClass('text-warning').addClass('text-danger');
+                    $('#submitBtn').prop('disabled', true);
+                } else {
+                    $('#capacityWarning').hide();
+                    $('#totalSumDisplay').removeClass('text-danger').addClass('text-warning');
+                    $('#submitBtn').prop('disabled', false);
+                }
+            }
+
+            $('#zoneAInput, #zoneBInput, #totalCapacityInput').on('input', updateCalculations);
+            updateCalculations();
+        });
+    </script>
 }

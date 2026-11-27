@@ -27,14 +27,13 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />   
-    <link rel="stylesheet" href="~/_bk12.styles.css" asp-append-version="true" />
+    @* <link rel="stylesheet" href="~/_bk12.styles.css" asp-append-version="true" /> *@
 </head>
 <body>
     <header>
         <nav class="navbar navbar-expand-sm bk-navbar mb-3 px-3">
             <div class="container-fluid d-flex align-items-center justify-content-between position-relative">
-                
-                <!-- LEFT: Logo Brand -->
+
                 <div class="d-flex align-items-center" style="flex: 1 1 0; min-width: 0;">
                     <a class="navbar-brand bk-brand-logo py-0 me-0" asp-area="" asp-controller="Home" asp-action="Index">
                         <img src="~/images/footer/letters.png" alt="BK12 Logo" style="height: 34px; object-fit: contain;" />
@@ -47,7 +46,6 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
 
-                <!-- CENTER: Navigation Links (Absolute Centered) -->
                 <div id="mainNav" class="navbar-collapse collapse justify-content-center">
                     <ul class="navbar-nav bk-nav-center text-center">
                         <li class="nav-item">

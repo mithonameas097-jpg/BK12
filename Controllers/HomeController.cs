@@ -19,13 +19,13 @@ namespace _bk12.Controllers
         public async Task<IActionResult> Index()
         {
             var matchTable = (DataTable)await _db.ExecuteDB("SHOW_MATCH_HOME", null, returnTable: true);
-            var matches = new List<_bk12.Models.HomeMatchViewModel>();
+            var matches = new List<HomeMatchViewModel>();
 
             if (matchTable != null)
             {
                 foreach (DataRow row in matchTable.Rows)
                 {
-                    matches.Add(new _bk12.Models.HomeMatchViewModel
+                    matches.Add(new HomeMatchViewModel
                     {
                         Match_ID = Convert.ToInt32(row["Match_ID"]),
                         Schedule = Convert.ToDateTime(row["Schedule"]),

@@ -52,18 +52,17 @@ namespace _bk12.Controllers
 
             if (ModelState.IsValid)
             {
-                SqlParameter[] parameters = new SqlParameter[] {
-                    new SqlParameter("@Request_Type", "NewMatch"),
-                    new SqlParameter("@Home_Club", Home_Club),
-                    new SqlParameter("@Away_Club", Away_Club),
-                    new SqlParameter("@Stadium_ID", Stadium_ID),
-                    new SqlParameter("@User_ID", userId),
-                    new SqlParameter("@Schedule", schedule),
-                    new SqlParameter("@Status", "Pending"),
-                    new SqlParameter("@Requested_Date", DateTime.Now),
-                    new SqlParameter("@Add_Note", (object?)Note ?? DBNull.Value),
-                    new SqlParameter("@Temp_Req_ID", DBNull.Value)
-                };
+                SqlParameter[] parameters = _db.CreateParams(
+                    ("@Request_Type", "NewMatch"),
+                    ("@Home_Club", Home_Club),
+                    ("@Away_Club", Away_Club),
+                    ("@Stadium_ID", Stadium_ID),
+                    ("@User_ID", userId),
+                    ("@Schedule", schedule),
+                    ("@Status", "Pending"),
+                    ("@Requested_Date", DateTime.Now),
+                    ("@Add_Note", (object?)Note ?? DBNull.Value),
+                    ("@Temp_Req_ID", DBNull.Value));
 
                 var resultTable = (DataTable)await _db.ExecuteDB("INSERT_MATCH_REQUEST", parameters, returnTable: true);
                 if (resultTable != null && resultTable.Rows.Count > 0)

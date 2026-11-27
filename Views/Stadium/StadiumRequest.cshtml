@@ -5,6 +5,7 @@
     ViewData["Title"] = isAdmin ? "Add Stadium" : "Submit Stadium Request";
 }
 
+
 <style>
     body {
         background-color: #04071C;
@@ -19,13 +20,15 @@
         box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
     }
 
-    .form-control, .form-select {
+    .form-control,
+    .form-select {
         background-color: #0f172a;
         border: 1px solid #334155;
         color: #f8fafc;
     }
 
-        .form-control:focus, .form-select:focus {
+        .form-control:focus,
+        .form-select:focus {
             background-color: #0f172a;
             border-color: #f59e0b;
             color: #f8fafc;
@@ -67,6 +70,43 @@
         padding: 16px;
     }
 
+    /* Information Tooltip */
+    .info-tooltip {
+        position: relative;
+        display: inline-block;
+        color: #06B6D4;
+        font-weight: bold;
+        cursor: help;
+    }
+
+    .tooltip-text {
+        visibility: hidden;
+        width: 280px;
+        background-color: #1e293b;
+        color: #f8fafc;
+        text-align: left;
+        font-size: 12px;
+        font-weight: normal;
+        line-height: 1.6;
+        padding: 12px;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        position: absolute;
+        z-index: 1000;
+        bottom: 130%;
+        left: 50%;
+        transform: translateX(-50%);
+        opacity: 0;
+        transition: opacity 0.2s;
+        pointer-events: none;
+    }
+
+    .info-tooltip:hover .tooltip-text {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* Submit Button */
     .btn-amber {
         background-color: #f59e0b;
         color: #0f172a;
@@ -80,6 +120,7 @@
             color: #ffffff;
         }
 
+    /* Uploaded Image Preview */
     .uploaded-img-preview {
         max-height: 180px;
         width: 100%;
@@ -88,6 +129,7 @@
         border: 1px solid #334155;
     }
 </style>
+
 
 <div class="container my-5" style="max-width: 1200px;">
     <!-- Dynamic Header based on Role -->
@@ -171,11 +213,37 @@
                         <span asp-validation-for="Description" class="text-danger small"></span>
                     </div>
 
-                    <div class="mb-0">
-                        <label asp-for="Map_Url" class="form-label text-light small fw-bold">Maps URL <span class="text-danger">*</span></label>
-                        <input asp-for="Map_Url" class="form-control" placeholder="Paste Google Maps URL..." />
+                    
+                    <div class="mb-3">
+                        <label asp-for="Map_Url" class="form-label text-light small fw-bold">
+                            Google Maps Embed URL <span class="text-danger">*</span>
+
+                            <span class="info-tooltip ms-1">
+                                <i class="bi bi-info-circle"></i>
+                                <span class="tooltip-text">
+                                    You can now paste the entire Google Maps &lt;iframe&gt; code directly! The system will automatically extract the link.
+                                    <br /><br />
+                                    1. Open Google Maps.<br />
+                                    2. Search for your stadium location.<br />
+                                    3. Click Share.<br />
+                                    4. Select "Embed a map".<br />
+                                    5. Click "Copy HTML" and paste it right into the input box below!
+                                </span>
+                            </span>
+                        </label>
+
+                        <input asp-for="Map_Url"
+                               id="mapUrlInput"
+                               class="form-control"
+                               placeholder="Paste entire <iframe src=...> or just the URL here" />
+
                         <span asp-validation-for="Map_Url" class="text-danger small"></span>
+
+                        <small class="text-muted">
+                            Tip: You can paste the full Google Maps iframe embed code directly.
+                        </small>
                     </div>
+
                 </div>
             </div>
 
@@ -266,6 +334,24 @@
     }
     <script>
         $(document).ready(function() {
+            // Auto-extract src URL if user pastes a full Google Maps iframe element
+            $('#mapUrlInput').on('input paste', function() {
+                const inputVal = $(this).val();
+
+                // Check if the input contains an iframe tag with a src attribute
+                if (inputVal.includes('<iframe') && inputVal.includes('src="')) {
+                    // Use a temporary DOM element to safely parse out the src URL
+                    const tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = inputVal;
+                    const iframeTag = tempDiv.querySelector('iframe');
+
+                    if (iframeTag && iframeTag.src) {
+                        // Automatically replace input value with just the clean URL string
+                        $(this).val(iframeTag.src);
+                    }
+                }
+            });
+
             $('#stadiumFileInput').on('change', function() {
                 const file = this.files[0];
                 if (file) {

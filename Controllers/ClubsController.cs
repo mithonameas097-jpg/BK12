@@ -92,20 +92,18 @@ namespace _bk12.Controllers
                     }
                 }
 
-                SqlParameter[] requestParameters = new SqlParameter[]
-                {
-                    new SqlParameter("@Club_ID", club_ID),
-                    new SqlParameter("@User_ID", userId),
-                    new SqlParameter("@Request_Type", "EditClub"),
-                    new SqlParameter("@Club_Name", clubName),
-                    new SqlParameter("@Description", description ?? (object)DBNull.Value),
-                    new SqlParameter("@Status", "Pending"),
-                    new SqlParameter("@Submitted_Date", currentTime),
-                    new SqlParameter("@Reviewed_by", DBNull.Value),
-                    new SqlParameter("@Logo_URL", finalLogoPath),
-                    new SqlParameter("@Rejected_Reason", DBNull.Value),
-                    new SqlParameter("@Updated_Date", currentTime)
-                };
+                SqlParameter[] requestParameters = _db.CreateParams(
+                    ("@Club_ID", club_ID),
+                    ("@User_ID", userId),
+                    ("@Request_Type", "EditClub"),
+                    ("@Club_Name", clubName),
+                    ("@Description", description ?? (object)DBNull.Value),
+                    ("@Status", "Pending"),
+                    ("@Submitted_Date", currentTime),
+                    ("@Reviewed_by", DBNull.Value),
+                    ("@Logo_URL", finalLogoPath),
+                    ("@Rejected_Reason", DBNull.Value),
+                    ("@Updated_Date", currentTime));
 
                 await _db.ExecuteDB("CLUB_REQUEST", requestParameters);
 
@@ -131,26 +129,24 @@ namespace _bk12.Controllers
                 }
             }
 
-            SqlParameter[] editParams = new SqlParameter[] {
-                new SqlParameter("@Club_ID", club_ID),
-                new SqlParameter("@User_ID", targetUserId),
-                new SqlParameter("@Club_Name", clubName),
-                new SqlParameter("@Description", (object?)description ?? DBNull.Value),
-                new SqlParameter("@Logo_Url", finalLogoPath),
-                new SqlParameter("@Updated_UID", userId),
-                new SqlParameter("@Updated_Date", currentTime)
-            };
+            SqlParameter[] editParams = _db.CreateParams(
+                ("@Club_ID", club_ID),
+                ("@User_ID", targetUserId),
+                ("@Club_Name", clubName),
+                ("@Description", (object?)description ?? DBNull.Value),
+                ("@Logo_Url", finalLogoPath),
+                ("@Updated_UID", userId),
+                ("@Updated_Date", currentTime));
 
             await _db.ExecuteDB("ADMIN_EDIT_CLUB_INFORMATION", editParams);
 
             if (!string.IsNullOrEmpty(selectedUserId))
             {
-                SqlParameter[] ownerParams = new SqlParameter[] {
-                    new SqlParameter("@Club_ID", club_ID),
-                    new SqlParameter("@User_ID", targetUserId),
-                    new SqlParameter("@Updated_UID", userId),
-                    new SqlParameter("@Updated_Date", currentTime)
-                };
+                SqlParameter[] ownerParams = _db.CreateParams(
+                    ("@Club_ID", club_ID),
+                    ("@User_ID", targetUserId),
+                    ("@Updated_UID", userId),
+                    ("@Updated_Date", currentTime));
                 await _db.ExecuteDB("UPDATE_OWNER", ownerParams);
             }
 
@@ -271,7 +267,6 @@ namespace _bk12.Controllers
                 return BadRequest("The selected club is already claimed by another ClubOwner.");
             }
 
-            // Check existing pending request
             var pendingTable = (DataTable)await _db.ExecuteDB("CHECK_PENDING_CLUB_REQUEST", new SqlParameter[] {
                 new SqlParameter("@User_ID", userId)
             }, returnTable: true);
@@ -282,21 +277,19 @@ namespace _bk12.Controllers
                 return BadRequest("You already have a pending club request. Please wait for it to be processed.");
             }
 
-            SqlParameter[] parameters = new SqlParameter[]
-            {
-                new SqlParameter("@Club_ID", selectedClubId),
-                new SqlParameter("@User_ID", userId),
-                new SqlParameter("@Request_Type", "ClaimClub"),
-                new SqlParameter("@Club_Name", club.Club_Name),
-                new SqlParameter("@Description", club.Description ?? (object)DBNull.Value),
-                new SqlParameter("@Status", "Pending"),
-                new SqlParameter("@Submitted_Date", DateTime.Now),
-                new SqlParameter("@Reviewed_by", DBNull.Value),
-                new SqlParameter("@Reviewed_Date", DBNull.Value),
-                new SqlParameter("@Logo_URL", club.Logo_Url ?? (object)DBNull.Value),
-                new SqlParameter("@Rejected_Reason", DBNull.Value),
-                new SqlParameter("@Updated_Date", DateTime.Now)
-            };
+            SqlParameter[] parameters = _db.CreateParams(
+                ("@Club_ID", selectedClubId),
+                ("@User_ID", userId),
+                ("@Request_Type", "ClaimClub"),
+                ("@Club_Name", club.Club_Name),
+                ("@Description", club.Description ?? (object)DBNull.Value),
+                ("@Status", "Pending"),
+                ("@Submitted_Date", DateTime.Now),
+                ("@Reviewed_by", DBNull.Value),
+                ("@Reviewed_Date", DBNull.Value),
+                ("@Logo_URL", club.Logo_Url ?? (object)DBNull.Value),
+                ("@Rejected_Reason", DBNull.Value),
+                ("@Updated_Date", DateTime.Now));
 
             await _db.ExecuteDB("CLUB_REQUEST", parameters);
 
@@ -391,21 +384,19 @@ namespace _bk12.Controllers
                 }
             }
 
-            SqlParameter[] parameters = new SqlParameter[]
-            {
-                new SqlParameter("@Club_ID", DBNull.Value),
-                new SqlParameter("@User_ID", userId),
-                new SqlParameter("@Request_Type", "NewClub"),
-                new SqlParameter("@Club_Name", model.ClubName),
-                new SqlParameter("@Description", model.Description ?? (object)DBNull.Value),
-                new SqlParameter("@Status", "Pending"),
-                new SqlParameter("@Submitted_Date", DateTime.UtcNow),
-                new SqlParameter("@Reviewed_by", DBNull.Value),
-                new SqlParameter("@Reviewed_Date", DBNull.Value),
-                new SqlParameter("@Logo_URL", finalLogoPath),
-                new SqlParameter("@Rejected_Reason", DBNull.Value),
-                new SqlParameter("@Updated_Date", DateTime.UtcNow)
-            };
+            SqlParameter[] parameters = _db.CreateParams(
+                ("@Club_ID", DBNull.Value),
+                ("@User_ID", userId),
+                ("@Request_Type", "NewClub"),
+                ("@Club_Name", model.ClubName),
+                ("@Description", model.Description ?? (object)DBNull.Value),
+                ("@Status", "Pending"),
+                ("@Submitted_Date", DateTime.UtcNow),
+                ("@Reviewed_by", DBNull.Value),
+                ("@Reviewed_Date", DBNull.Value),
+                ("@Logo_URL", finalLogoPath),
+                ("@Rejected_Reason", DBNull.Value),
+                ("@Updated_Date", DateTime.UtcNow));
 
             await _db.ExecuteDB("CLUB_REQUEST", parameters);
 
@@ -499,16 +490,14 @@ namespace _bk12.Controllers
                 return BadRequest("Selected user is not a ClubOwner.");
             }
 
-            SqlParameter[] parameters = new SqlParameter[]
-            {
-                new SqlParameter("@User_ID", user_ID),
-                new SqlParameter("@Club_Name", club_Name),
-                new SqlParameter("@Logo_URL", DBNull.Value),
-                new SqlParameter("@Description", description ?? (object)DBNull.Value),
-                new SqlParameter("@Created_Date", DateTime.Now),
-                new SqlParameter("@Updated_UID", Guid.NewGuid()),
-                new SqlParameter("@Updated_Date", DateTime.Now)
-            };
+            SqlParameter[] parameters = _db.CreateParams(
+                ("@User_ID", user_ID),
+                ("@Club_Name", club_Name),
+                ("@Logo_URL", DBNull.Value),
+                ("@Description", description ?? (object)DBNull.Value),
+                ("@Created_Date", DateTime.Now),
+                ("@Updated_UID", Guid.NewGuid()),
+                ("@Updated_Date", DateTime.Now));
 
             await _db.ExecuteDB("INSERT_CLUB", parameters);
 
@@ -643,43 +632,37 @@ namespace _bk12.Controllers
 
                 if (request.Request_Type == "NewClub")
                 {
-                    SqlParameter[] insertParams = new SqlParameter[]
-                    {
-                        new SqlParameter("@User_ID", assignedUserId),
-                        new SqlParameter("@Club_Name", request.ClubName ?? (object)DBNull.Value),
-                        new SqlParameter("@Logo_URL", request.Logo_Url ?? (object)DBNull.Value),
-                        new SqlParameter("@Description", request.Description ?? (object)DBNull.Value),
-                        new SqlParameter("@Created_Date", reviewTimestamp),
-                        new SqlParameter("@Updated_UID", assignedUserId),
-                        new SqlParameter("@Updated_Date", reviewTimestamp)
-                    };
+                    SqlParameter[] insertParams = _db.CreateParams(
+                        ("@User_ID", assignedUserId),
+                        ("@Club_Name", request.ClubName ?? (object)DBNull.Value),
+                        ("@Logo_URL", request.Logo_Url ?? (object)DBNull.Value),
+                        ("@Description", request.Description ?? (object)DBNull.Value),
+                        ("@Created_Date", reviewTimestamp),
+                        ("@Updated_UID", assignedUserId),
+                        ("@Updated_Date", reviewTimestamp));
 
                     await _db.ExecuteDB("INSERT_CLUB", insertParams);
                 }
                 else if (request.Request_Type == "ClaimClub")
                 {
-                    SqlParameter[] updateParams = new SqlParameter[]
-                    {
-                        new SqlParameter("@Club_ID", request.ClubId ?? 0),
-                        new SqlParameter("@User_ID", assignedUserId),
-                        new SqlParameter("@Updated_UID", assignedUserId),
-                        new SqlParameter("@Updated_Date", reviewTimestamp)
-                    };
+                    SqlParameter[] updateParams = _db.CreateParams(
+                        ("@Club_ID", request.ClubId ?? 0),
+                        ("@User_ID", assignedUserId),
+                        ("@Updated_UID", assignedUserId),
+                        ("@Updated_Date", reviewTimestamp));
 
                     await _db.ExecuteDB("UPDATE_OWNER", updateParams);
                 }
                 else if (request.Request_Type == "EditClub")
                 {
-                    SqlParameter[] editParameter = new SqlParameter[]
-                    {
-                        new SqlParameter("@Club_ID", request.ClubId ?? 0),
-                        new SqlParameter("@User_ID", assignedUserId),
-                        new SqlParameter("@Club_Name", request.ClubName ?? (object)DBNull.Value),
-                        new SqlParameter("@Logo_URL", request.Logo_Url ?? (object)DBNull.Value),
-                        new SqlParameter("@Description", request.Description ?? (object)DBNull.Value),
-                        new SqlParameter("@Updated_UID", assignedUserId),
-                        new SqlParameter("@Updated_Date", reviewTimestamp)
-                    };
+                    SqlParameter[] editParameter = _db.CreateParams(
+                        ("@Club_ID", request.ClubId ?? 0),
+                        ("@User_ID", assignedUserId),
+                        ("@Club_Name", request.ClubName ?? (object)DBNull.Value),
+                        ("@Logo_URL", request.Logo_Url ?? (object)DBNull.Value),
+                        ("@Description", request.Description ?? (object)DBNull.Value),
+                        ("@Updated_UID", assignedUserId),
+                        ("@Updated_Date", reviewTimestamp));
                     await _db.ExecuteDB("ADMIN_EDIT_CLUB_INFORMATION", editParameter);
                 }
 
@@ -696,15 +679,13 @@ namespace _bk12.Controllers
                 return BadRequest("Invalid action type.");
             }
 
-            SqlParameter[] statusParams = new SqlParameter[]
-            {
-                new SqlParameter("@Club_Request_ID", request.Id),
-                new SqlParameter("@Status", request.Status),
-                new SqlParameter("@Reviewed_by", adminUsername),
-                new SqlParameter("@Reviewed_Date", reviewTimestamp),
-                new SqlParameter("@Rejected_Reason", (object?)request.Rejected_Reason ?? DBNull.Value),
-                new SqlParameter("@Updated_Date", reviewTimestamp)
-            };
+            SqlParameter[] statusParams = _db.CreateParams(
+                ("@Club_Request_ID", request.Id),
+                ("@Status", request.Status),
+                ("@Reviewed_by", adminUsername),
+                ("@Reviewed_Date", reviewTimestamp),
+                ("@Rejected_Reason", (object?)request.Rejected_Reason ?? DBNull.Value),
+                ("@Updated_Date", reviewTimestamp));
 
             await _db.ExecuteDB("UPDATE_CLUB_REQUEST_STATUS", statusParams);
 

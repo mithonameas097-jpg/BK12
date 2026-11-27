@@ -118,20 +118,18 @@ namespace _bk12.Controllers
 
             if (User.IsInRole("Admin"))
             {
-                SqlParameter[] adminEditParams = new SqlParameter[]
-                {
-                    new SqlParameter("@Stadium_ID", id),
-                    new SqlParameter("@Stadium_Name", model.StadiumName),
-                    new SqlParameter("@Stadium_IMG", finalImagePath),
-                    new SqlParameter("@Map_Url", (object?)model.Map_Url ?? DBNull.Value),
-                    new SqlParameter("@Description", (object?)model.Description ?? DBNull.Value),
-                    new SqlParameter("@Updated_UID", userId),
-                    new SqlParameter("@Updated_Date", currentTime),
-                    new SqlParameter("@Capacity", model.Capacity),
-                    new SqlParameter("@ZoneA", model.ZoneA),
-                    new SqlParameter("@ZoneB", model.ZoneB),
-                    new SqlParameter("@Stadium_Location", model.Stadium_Location)
-                };
+                SqlParameter[] adminEditParams = _db.CreateParams(
+                    ("@Stadium_ID", id),
+                    ("@Stadium_Name", model.StadiumName),
+                    ("@Stadium_IMG", finalImagePath),
+                    ("@Map_Url", (object?)model.Map_Url ?? DBNull.Value),
+                    ("@Description", (object?)model.Description ?? DBNull.Value),
+                    ("@Updated_UID", userId),
+                    ("@Updated_Date", currentTime),
+                    ("@Capacity", model.Capacity),
+                    ("@ZoneA", model.ZoneA),
+                    ("@ZoneB", model.ZoneB),
+                    ("@Stadium_Location", model.Stadium_Location));
 
                 await _db.ExecuteDB("ADMIN_EDIT_STADIUM", adminEditParams);
 
@@ -139,23 +137,21 @@ namespace _bk12.Controllers
                 return RedirectToAction(nameof(StadiumManage));
             }
 
-            SqlParameter[] requestParameters = new SqlParameter[]
-            {
-                new SqlParameter("@Stadium_ID", id),
-                new SqlParameter("@User_ID", userId),
-                new SqlParameter("@Request_Type", "EditStadium"),
-                new SqlParameter("@Stadium_Name", model.StadiumName),
-                new SqlParameter("@Stadium_IMG", finalImagePath),
-                new SqlParameter("@Map_Url", (object?)model.Map_Url ?? DBNull.Value),
-                new SqlParameter("@Description", (object?)model.Description ?? DBNull.Value),
-                new SqlParameter("@Status", "Pending"),
-                new SqlParameter("@Inactive", false),
-                new SqlParameter("@Request_Date", currentTime),
-                new SqlParameter("@Capacity", model.Capacity),
-                new SqlParameter("@ZoneA", model.ZoneA),
-                new SqlParameter("@ZoneB", model.ZoneB),
-                new SqlParameter("@Stadium_Location", model.Stadium_Location)
-            };
+            SqlParameter[] requestParameters = _db.CreateParams(
+                ("@Stadium_ID", id),
+                ("@User_ID", userId),
+                ("@Request_Type", "EditStadium"),
+                ("@Stadium_Name", model.StadiumName),
+                ("@Stadium_IMG", finalImagePath),
+                ("@Map_Url", (object?)model.Map_Url ?? DBNull.Value),
+                ("@Description", (object?)model.Description ?? DBNull.Value),
+                ("@Status", "Pending"),
+                ("@Inactive", false),
+                ("@Request_Date", currentTime),
+                ("@Capacity", model.Capacity),
+                ("@ZoneA", model.ZoneA),
+                ("@ZoneB", model.ZoneB),
+                ("@Stadium_Location", model.Stadium_Location));
 
             await _db.ExecuteDB("STADIUM_REQUEST", requestParameters);
             TempData["Success"] = "Your stadium edit request has been submitted to the admin for approval.";
@@ -200,12 +196,10 @@ namespace _bk12.Controllers
                 return Forbid();
             }
 
-            SqlParameter[] paramsToggle = new SqlParameter[]
-            {
-                new SqlParameter("@Stadium_ID", id),
-                new SqlParameter("@Updated_Date", DateTime.Now),
-                new SqlParameter("@Updated_UID", userId)
-            };
+            SqlParameter[] paramsToggle = _db.CreateParams(
+                ("@Stadium_ID", id),
+                ("@Updated_Date", DateTime.Now),
+                ("@Updated_UID", userId));
 
             await _db.ExecuteDB("TOGGLE_STADIUM_STATUS", paramsToggle);
 
@@ -274,22 +268,20 @@ namespace _bk12.Controllers
 
             if (User.IsInRole("Admin"))
             {
-                SqlParameter[] adminParams = new SqlParameter[]
-                {
-                    new SqlParameter("@User_ID", userId),
-                    new SqlParameter("@Stadium_Name", model.StadiumName),
-                    new SqlParameter("@Stadium_IMG", finalImagePath),
-                    new SqlParameter("@Map_Url", (object?)model.Map_Url ?? DBNull.Value),
-                    new SqlParameter("@Description", (object?)model.Description ?? DBNull.Value),
-                    new SqlParameter("@Inactive", false),
-                    new SqlParameter("@Created_Date", currentTime),
-                    new SqlParameter("@Updated_UID", userId),
-                    new SqlParameter("@Updated_Date", currentTime),
-                    new SqlParameter("@Capacity", model.Capacity),
-                    new SqlParameter("@ZoneA", model.ZoneA),
-                    new SqlParameter("@ZoneB", model.ZoneB),
-                    new SqlParameter("@Stadium_Location", model.Stadium_Location)
-                };
+                SqlParameter[] adminParams = _db.CreateParams(
+                    ("@User_ID", userId),
+                    ("@Stadium_Name", model.StadiumName),
+                    ("@Stadium_IMG", finalImagePath),
+                    ("@Map_Url", (object?)model.Map_Url ?? DBNull.Value),
+                    ("@Description", (object?)model.Description ?? DBNull.Value),
+                    ("@Inactive", false),
+                    ("@Created_Date", currentTime),
+                    ("@Updated_UID", userId),
+                    ("@Updated_Date", currentTime),
+                    ("@Capacity", model.Capacity),
+                    ("@ZoneA", model.ZoneA),
+                    ("@ZoneB", model.ZoneB),
+                    ("@Stadium_Location", model.Stadium_Location));
 
                 await _db.ExecuteDB("ADD_STADIUM", adminParams);
 
@@ -309,23 +301,21 @@ namespace _bk12.Controllers
                 }
             }
 
-            SqlParameter[] requestParameters = new SqlParameter[]
-            {
-                new SqlParameter("@Stadium_ID", DBNull.Value),
-                new SqlParameter("@User_ID", userId),
-                new SqlParameter("@Request_Type", model.RequestType ?? "NewStadium"),
-                new SqlParameter("@Stadium_Name", model.StadiumName),
-                new SqlParameter("@Stadium_IMG", finalImagePath),
-                new SqlParameter("@Map_Url", (object?)model.Map_Url ?? DBNull.Value),
-                new SqlParameter("@Description", (object?)model.Description ?? DBNull.Value),
-                new SqlParameter("@Status", "Pending"),
-                new SqlParameter("@Inactive", false),
-                new SqlParameter("@Request_Date", currentTime),
-                new SqlParameter("@Capacity", model.Capacity),
-                new SqlParameter("@ZoneA", model.ZoneA),
-                new SqlParameter("@ZoneB", model.ZoneB),
-                new SqlParameter("@Stadium_Location", model.Stadium_Location)
-            };
+            SqlParameter[] requestParameters = _db.CreateParams(
+                ("@Stadium_ID", DBNull.Value),
+                ("@User_ID", userId),
+                ("@Request_Type", model.RequestType ?? "NewStadium"),
+                ("@Stadium_Name", model.StadiumName),
+                ("@Stadium_IMG", finalImagePath),
+                ("@Map_Url", (object?)model.Map_Url ?? DBNull.Value),
+                ("@Description", (object?)model.Description ?? DBNull.Value),
+                ("@Status", "Pending"),
+                ("@Inactive", false),
+                ("@Request_Date", currentTime),
+                ("@Capacity", model.Capacity),
+                ("@ZoneA", model.ZoneA),
+                ("@ZoneB", model.ZoneB),
+                ("@Stadium_Location", model.Stadium_Location));
 
             await _db.ExecuteDB("STADIUM_REQUEST", requestParameters);
 

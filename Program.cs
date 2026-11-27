@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
-
+//using Microsoft.AspNetCore.HttpOverrides;
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -21,7 +21,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession();
 
-builder.Services.AddIdentity<_bk12.Data.ApplicationUser, IdentityRole<Guid>>(options => options.SignIn.RequireConfirmedAccount = false)
+builder.Services.AddIdentity<ApplicationUser, IdentityRole<Guid>>(options => options.SignIn.RequireConfirmedAccount = false)
     .AddDefaultUI()
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
@@ -65,7 +65,12 @@ using (var scope = app.Services.CreateScope())
     var roleManager = services.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
     await RoleSeeder.RoleSeederAsync(roleManager);
 }
-
+//app.UseForwardedHeaders(new ForwardedHeadersOptions
+//{
+//    ForwardedHeaders =
+//        ForwardedHeaders.XForwardedFor |
+//        ForwardedHeaders.XForwardedProto
+//});
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
@@ -76,7 +81,7 @@ else
     app.UseHsts();
 }
 app.UseStaticFiles();
-app.UseHttpsRedirection();
+app.UseHttpsRedirection();//
 app.UseRouting();
 app.UseAuthentication();
 app.UseSession();
@@ -105,5 +110,5 @@ app.MapRazorPages()
    .WithStaticAssets();
 
 app.MapControllers();
-
+//app.Run("http://0.0.0.0:5000");
 app.Run();
