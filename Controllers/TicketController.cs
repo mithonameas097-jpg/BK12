@@ -1,20 +1,29 @@
-﻿using System.Data;
+﻿using _bk12.Data;
+using _bk12.Models;
+using _bk12.Services.Payment;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
-using _bk12.Data;
-using _bk12.Models;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.Identity.Client;
+using System.Data;
+using static Org.BouncyCastle.Math.EC.ECCurve;
+using System.Security.Claims;
 
 namespace _bk12.Controllers
 {
     public class TicketController : Controller
     {
         private readonly Connection _db;
+        private readonly KHQRService _khqrService;
+        private readonly BakongService _bakongService;
+        private readonly IConfiguration _config;
 
-        public TicketController(Connection db)
+        public TicketController(Connection db, KHQRService khqrService,BakongService bakongService,IConfiguration config)
         {
             _db = db;
+            _khqrService = khqrService;
+            _bakongService = bakongService;
+            _config = config;
         }
 
         [HttpGet]
@@ -64,79 +73,28 @@ namespace _bk12.Controllers
 
             return View(viewModel);
         }
-        [Authorize]
-        [HttpPost]
-        public async Task<IActionResult> ConfirmBooking(int Match_ID, int ZoneA_Qty, int ZoneB_Qty)
-        {
-            int totalTickets = ZoneA_Qty + ZoneB_Qty;
-
-            if (totalTickets <= 0)
-            {
-                return Json(new { success = false, message = "Please select at least 1 ticket to continue." });
-            }
-
-            if (totalTickets > 20)
-            {
-                return Json(new { success = false, message = "You can only book a maximum of 20 tickets per transaction." });
-            }
-
-            bool isGroup = totalTickets > 1;
-            Guid groupUid = isGroup ? Guid.NewGuid() : Guid.Empty;
-            var generatedTickets = new List<object>();
-
-            for (int i = 0; i < ZoneA_Qty; i++)
-            {
-                generatedTickets.Add(await CreateAndEncodeTicket(Match_ID, "A", groupUid));
-            }
-
-            for (int j = 0; j < ZoneB_Qty; j++)
-            {
-                generatedTickets.Add(await CreateAndEncodeTicket(Match_ID, "B", groupUid));
-            }
-
-            string? groupQrImage = null;
-            if (isGroup)
-            {
-                byte[] groupQrBytes = Global.GenerateQr(groupUid);
-                groupQrImage = $"data:image/png;base64,{Convert.ToBase64String(groupQrBytes)}";
-            }
-
-            return Json(new
-            {
-                success = true,
-                isGroup = isGroup,
-                groupUid = isGroup ? groupUid.ToString() : null,
-                groupQrImage = groupQrImage,
-                zoneA = ZoneA_Qty,
-                zoneB = ZoneB_Qty,
-                totalTickets = totalTickets,
-                tickets = generatedTickets
-            });
-        }
-        [Authorize]
-        private async Task<object> CreateAndEncodeTicket(int matchId, string zoneName, Guid groupUid)
+        
+        private async Task<object> CreateAndEncodeTicket(int saleId, int matchId, string zoneName, Guid groupUid)
         {
             SqlParameter[] parameters = _db.CreateParams(
-
+                ("@Sale_ID", saleId),
                 ("@Group_UID", groupUid),
                 ("@Match_ID", matchId),
                 ("@Zone", zoneName)
             );
 
-            var dt = (DataTable)await _db.ExecuteDB("CREATE_TICKET", parameters, returnTable: true);
+            var dt = (DataTable)await _db.ExecuteDB(
+                "CREATE_TICKET", parameters, returnTable: true);
 
-            Guid ticketUid = (dt != null && dt.Rows.Count > 0 && dt.Rows[0]["Ticket_UID"] != DBNull.Value)
-                ? Guid.Parse(dt.Rows[0]["Ticket_UID"].ToString()!)
-                : Guid.NewGuid();
+            Guid ticketUid = Guid.Parse(dt.Rows[0]["Ticket_UID"].ToString()!);
 
             byte[] qrBytes = Global.GenerateQr(ticketUid);
-            string base64Qr = Convert.ToBase64String(qrBytes);
 
             return new
             {
                 zone = zoneName,
                 uid = ticketUid.ToString(),
-                qrImage = $"data:image/png;base64,{base64Qr}"
+                qrImage = $"data:image/png;base64,{Convert.ToBase64String(qrBytes)}"
             };
         }
 
@@ -198,6 +156,131 @@ namespace _bk12.Controllers
             );
 
             return Json(new { success, message = result });
+        }
+
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> InitiateKhqrPayment(int matchId, int zoneA_Qty, int zoneB_Qty)
+        {
+            int totalQty = zoneA_Qty + zoneB_Qty;
+
+            if (zoneA_Qty < 0 || zoneB_Qty < 0 ||
+                totalQty <= 0 || totalQty > 20)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Select between 1 and 20 tickets."
+                });
+            }
+
+
+            decimal zoneAPrice =
+                _config.GetValue<decimal>("TicketPricing:ZoneA");
+            decimal zoneBPrice =
+                _config.GetValue<decimal>("TicketPricing:ZoneB");
+
+            decimal amount =
+                (zoneA_Qty * zoneAPrice) +
+                (zoneB_Qty * zoneBPrice);
+
+            Guid userId = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            SqlParameter[] saleParams = _db.CreateParams(("@User_ID", userId),("@Sale_Amount", amount));
+
+            var saleDt = (DataTable)await _db.ExecuteDB("SALE_CREATE", saleParams,returnTable: true);
+
+            if (saleDt == null || saleDt.Rows.Count == 0)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Unable to create your booking."
+                });
+            }
+
+            int saleId = Convert.ToInt32(saleDt.Rows[0]["Sale_ID"]);
+
+            bool isGroup = totalQty > 1;
+            Guid groupUid = isGroup ? Guid.NewGuid() : Guid.Empty;
+
+            var generatedTickets = new List<object>();
+
+            for (int i = 0; i < zoneA_Qty; i++)
+            {
+                generatedTickets.Add(
+                    await CreateAndEncodeTicket(saleId, matchId, "A", groupUid)
+                );
+            }
+
+            for (int j = 0; j < zoneB_Qty; j++)
+            {
+                generatedTickets.Add(
+                    await CreateAndEncodeTicket(saleId, matchId, "B", groupUid)
+                );
+            }
+
+            // merchant information
+            string accountId = _config["Bakong:AccountId"]!;
+            string merchantId = _config["Bakong:MerchantId"]!;
+            string acquiringBank = _config["Bakong:AcquiringBank"]!;
+            string merchantName = _config["Bakong:MerchantName"] ?? "BK12";
+
+            //QR expires after 3 minutes
+            DateTime expiresAt = DateTime.UtcNow.AddMinutes(3);
+            var khqr = _khqrService.GenerateMerchant(
+                accountId,
+                merchantId,
+                acquiringBank,
+                merchantName,
+                amount,
+                expiresAt
+            );
+            SqlParameter[] khqrParams = _db.CreateParams(
+            ("@Sale_ID", saleId),
+            ("@KHQR_Payload", khqr.Payload),
+            ("@QR_MD5", khqr.MD5));
+
+            await _db.ExecuteDB(
+                "SAVE_SALEKHQR",
+                khqrParams,
+                returnTable: true
+            );
+            Console.WriteLine(khqr.Payload);
+            Console.WriteLine(khqr.MD5);
+            string qrBase64 = "data:image/png;base64," +Convert.ToBase64String(khqr.QRImage);
+
+            return Json(new
+            {
+                success = true,
+                amount = amount.ToString("0.00"),
+                zoneA = zoneA_Qty,
+                zoneB = zoneB_Qty,
+                totalTickets = totalQty,
+                qrImage = qrBase64,
+                expiresAt = expiresAt.ToString("o")
+            });
+        }
+
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> ConfirmKhqrAndIssueTickets(int saleId, string md5)
+        {
+            var (tx, reqJson, resJson, status) = await _bakongService.CheckTransaction(md5);
+
+            bool isPaid = tx != null && tx.ResponseCode == 0 && tx.Data != null;
+
+            if (!isPaid)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = tx?.ResponseMessage ?? "Payment not detected yet. Please complete payment in Bakong and try again."
+                });
+            }
+
+            return Json(new { success = false, message = "Wire your DB finalize + ticket QR payload here." });
         }
     }
 }

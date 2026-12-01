@@ -2,11 +2,13 @@ using _bk12;
 using _bk12.Data;
 using _bk12.Models;
 using _bk12.Services;
+using _bk12.Services.Payment;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
+
 //using Microsoft.AspNetCore.HttpOverrides;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,6 +35,8 @@ builder.Services.AddScoped<RoleService>();
 builder.Services.AddScoped<OtpHelperService>();
 builder.Services.AddScoped<RoleSessionService>();
 builder.Services.AddScoped<Connection>();
+builder.Services.AddScoped<KHQRService>();
+builder.Services.AddHttpClient<BakongService>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -81,7 +85,7 @@ else
     app.UseHsts();
 }
 app.UseStaticFiles();
-app.UseHttpsRedirection();//
+app.UseHttpsRedirection();
 app.UseRouting();
 app.UseAuthentication();
 app.UseSession();

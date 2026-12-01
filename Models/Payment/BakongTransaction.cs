@@ -30,8 +30,8 @@ namespace _bk12.Models.Payment
         [JsonPropertyName("description")]
         public string? Description { get; set; }
         [JsonPropertyName("createdDateMs")]
-        public long? CreatedDateMs { get; set; }
+        public double? CreatedDateMs { get; set; }
         [JsonPropertyName("acknowledgedDateMs")]
-        public long? AcknowledgedDateMs { get; set; }
+        public double? AcknowledgedDateMs { get; set; }
     }
 }

@@ -7,13 +7,7 @@ namespace _bk12.Services.Payment
 {
     public class KHQRService
     {
-        public KHQRResult GenerateMerchant(
-            string accountId,
-            string merchantId,
-            string acquiringBank,
-            string merchantName,
-            decimal amount,
-            DateTime expirationTimestamp)
+        public KHQRResult GenerateMerchant( string accountId, string merchantId, string acquiringBank,string merchantName, decimal amount, DateTime expirationTimestamp)
         {
             var merchantInfo = new MerchantInfo
             {

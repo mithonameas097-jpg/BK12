@@ -7,3 +7,4 @@
         public byte[] QRImage { get; set; }
     }
 }
+
